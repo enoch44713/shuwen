@@ -23,7 +23,8 @@
   html { scroll-behavior: smooth; }
   body { background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.9 var(--text); }
   a { color: inherit; text-underline-offset: .3em; }
-  a:focus-visible { outline: 3px solid var(--leaf); outline-offset: 4px; }
+  .menu-btn { display: none; }
+  a:focus-visible, .menu-btn:focus-visible { outline: 3px solid var(--leaf); outline-offset: 4px; }
   .wrap { width: min(46rem, 100% - 2.5rem); margin-inline: auto; }
 
   nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 2rem; padding-block: 1.1rem; }
@@ -84,8 +85,14 @@
   footer { background: var(--ink); color: var(--water); font-size: .9rem; padding-bottom: 2rem; }
 
   @media (max-width: 34rem) {
-    nav { column-gap: .75rem; }
-    nav ul { gap: 1rem; }
+    nav { position: relative; z-index: 10; flex-wrap: nowrap; padding-block: .75rem; }
+    .menu-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -.5rem; background: none; border: 0; color: inherit; cursor: pointer; }
+    .menu-btn svg { width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+    .menu-btn .close, .menu-btn[aria-expanded="true"] .open { display: none; }
+    .menu-btn[aria-expanded="true"] .close { display: block; }
+    nav ul { display: none; position: absolute; top: 100%; right: 0; min-width: 11rem; padding: .5rem 0; background: var(--paper); border: 2px solid var(--ink); border-radius: 1rem; }
+    .menu-btn[aria-expanded="true"] + ul { display: block; }
+    nav ul a { display: block; padding: .5rem 1.25rem; }
     header { grid-template-columns: 1fr; }
     .portrait { justify-self: center; margin-top: 1.5rem; }
     .sprig { left: -14%; }
@@ -102,7 +109,10 @@
 
 <nav class="wrap" aria-label="主選單">
   <a class="name" href="#top">蕭淑文</a>
-  <ul>
+  <button class="menu-btn" type="button" aria-label="選單" aria-expanded="false" aria-controls="menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="open" d="M4 7H20 M4 12H20 M4 17H20"/><path class="close" d="M6 6L18 18 M18 6L6 18"/></svg>
+  </button>
+  <ul id="menu">
     <li><a href="#about">關於我</a></li>
     <li><a href="#work">負責業務</a></li>
     <li><a href="#contact">聯絡方式</a></li>
@@ -268,6 +278,20 @@
     addEventListener('scroll', update, { passive: true });
     addEventListener('resize', update);
     update();
+  })();
+</script>
+
+<script>
+  // 手機版選單：點按鈕開合，點連結、點外面或按 Esc 收起
+  (() => {
+    const nav = document.querySelector('nav');
+    const btn = nav.querySelector('.menu-btn');
+    const set = open => btn.setAttribute('aria-expanded', open);
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('click', e => { if (!nav.contains(e.target) || e.target.closest('nav a')) set(false); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
+    });
   })();
 </script>
 
