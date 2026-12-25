@@ -48,7 +48,7 @@
   /* 捲動效果：--o 是教堂打開的程度，--c 是資料浮現的程度（0 到 1） */
   .anim { height: 220vh; --o: 0; --c: 0; }
   .anim .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-  .anim .banner { height: 100%; background: rgb(169 214 223 / calc(1 - var(--o))); }
+  .anim .banner { height: calc(100% - var(--nav, 0px) * (1 - var(--o))); background: rgb(169 214 223 / calc(1 - var(--o))); }
   .anim .banner > :not(defs, .open-l, .open-r, .ground) { opacity: calc(1 - var(--o) * 1.4); }
   .anim .open-l { transform: translateX(calc(var(--o) * -260px)); }
   .anim .open-r { transform: translateX(calc(var(--o) * 260px)); }
@@ -57,9 +57,9 @@
   .anim .hint { display: block; position: absolute; top: 1rem; left: 0; right: 0; margin: auto; text-align: center; font: 400 1.15rem var(--hand); opacity: calc(1 - var(--o) * 5); }
 
   @media (max-aspect-ratio: 3/4) {
-    .anim .banner { width: 160%; margin-left: -30%; }
-    .anim .open-l { transform: translateX(calc(var(--o) * -170px)); }
-    .anim .open-r { transform: translateX(calc(var(--o) * 170px)); }
+    .anim .banner { width: 120%; margin-left: -10%; }
+
+
   }
   section { padding-block: 3rem; scroll-margin-top: 1rem; }
   h2 { font: 700 2rem/1.4 var(--hand); margin-bottom: 1.25rem; }
@@ -84,6 +84,8 @@
   footer { background: var(--ink); color: var(--water); font-size: .9rem; padding-bottom: 2rem; }
 
   @media (max-width: 34rem) {
+    nav { column-gap: .75rem; }
+    nav ul { gap: 1rem; }
     header { grid-template-columns: 1fr; }
     .portrait { justify-self: center; margin-top: 1.5rem; }
     .sprig { left: -14%; }
@@ -255,6 +257,7 @@
     function update() {
       scene.classList.toggle('anim', query.matches);
       if (!query.matches) return;
+      scene.style.setProperty('--nav', scene.offsetTop + 'px');
       const distance = scene.offsetHeight - scene.firstElementChild.offsetHeight;
       const p = clamp(-scene.getBoundingClientRect().top / distance);
       const c = ease(clamp((p - .3) / .5));
